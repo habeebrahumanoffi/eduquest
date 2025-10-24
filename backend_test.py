@@ -328,12 +328,51 @@ class EduQuestAPITester:
             self.log_result("progress", "Invalid Enrollment Handling", False, f"Exception: {str(e)}")
 
     def test_chat_endpoints(self):
+       def test_chat_endpoints(self):
         """Test AI mentor chat system"""
         print("\n🤖 Testing AI Mentor Chat System...")
         
         if not self.auth_token or not self.course_id:
             self.log_result("chat", "All Chat Tests", False, "Missing auth token or course ID")
             return
+
+        # ... (Tests 1 & 2 remain the same: Create & Get Session) ...
+        
+        # Test 3: Send Initial Message to AI Mentor (Web Dev basics)
+        if self.chat_session_id:
+            try:
+                # Initial, complex query
+                message_data = {"message": "Explain the difference between SQL and NoSQL databases, giving a real-world use case for each."}
+                response = self.make_request("POST", f"/chat/{self.chat_session_id}", message_data)
+                if response and response.status_code == 200:
+                    data = response.json()
+                    if "message" in data and len(data["message"]) > 100:
+                        self.log_result("chat", "T3: Send Initial Complex Query", True, f"AI responded with {len(data['message'])} characters")
+                    else:
+                        self.log_result("chat", "T3: Send Initial Complex Query", False, "Empty or short AI response")
+                # ... (Error handling remains the same) ...
+            except Exception as e:
+                self.log_result("chat", "T3: Send Initial Complex Query", False, f"Exception: {str(e)}")
+
+        # Test 5: Contextual Follow-up Message (Verifies memory)
+        if self.chat_session_id:
+            try:
+                # Follow-up question referencing the previous topic
+                followup_data = {"message": "Which type would be better suited for tracking real-time user activity across a website, and why?"}
+                response = self.make_request("POST", f"/chat/{self.chat_session_id}", followup_data)
+                if response and response.status_code == 200:
+                    data = response.json()
+                    # Check for keywords suggesting context retention (e.g., 'NoSQL', 'scalability')
+                    ai_response = data.get("message", "").lower()
+                    if "message" in data and ("nosql" in ai_response or "scalability" in ai_response):
+                        self.log_result("chat", "T5: Contextual Follow-up", True, "AI showed context retention.")
+                    else:
+                        self.log_result("chat", "T5: Contextual Follow-up", False, "AI failed to show context retention.")
+                # ... (Error handling remains the same) ...
+            except Exception as e:
+                self.log_result("chat", "T5: Contextual Follow-up", False, f"Exception: {str(e)}")
+
+        # ... (Test 4 remains the same: Invalid Session Access) ...
 
         # Test 1: Create Chat Session
         try:
@@ -400,6 +439,53 @@ class EduQuestAPITester:
         except Exception as e:
             self.log_result("chat", "Invalid Session Handling", False, f"Exception: {str(e)}")
 
+def test_ai_features(self):
+        """Test AI-Powered creative and professional features (Browsing/Generation)"""
+        print("\n✨ Testing AI-Powered Creative & Professional Features...")
+        
+        if not self.auth_token:
+            self.log_result("ai_features", "All AI Feature Tests", False, "No auth token available")
+            return
+
+        # Test 1: AI-Powered Research/Browsing (Hypothetical /research endpoint)
+        try:
+            # Query requiring up-to-date, external information (simulating Gemini/Google Search grounding)
+            research_data = {"query": "What is the latest major update to the React framework as of today, and what feature did it introduce?"}
+            # Assume a new endpoint for general AI/research queries
+            response = self.make_request("POST", "/ai/research", research_data)
+            if response and response.status_code == 200:
+                data = response.json()
+                # A successful answer must be long and contain the required keywords (e.g., 'React', 'update', a version number)
+                if "answer" in data and len(data["answer"]) > 50 and any(kw in data["answer"].lower() for kw in ["react", "version", "feature"]):
+                    self.log_result("ai_features", "T1: AI-Powered Research/Browsing", True, "Research query successful and detailed.")
+                else:
+                    self.log_result("ai_features", "T1: AI-Powered Research/Browsing", False, "Research query failed or was generic.")
+            else:
+                error_msg = response.json().get("error", "Unknown error") if response else "No response"
+                self.log_result("ai_features", "T1: AI-Powered Research/Browsing", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+        except Exception as e:
+            self.log_result("ai_features", "T1: AI-Powered Research/Browsing", False, f"Exception: {str(e)}")
+
+        # Test 2: Creative Content Generation (Hypothetical /generate/quiz endpoint)
+        if self.course_id:
+            try:
+                # Request to generate a new quiz question based on a course
+                generation_data = {"courseId": self.course_id, "topic": "Advanced JavaScript Closures", "difficulty": "hard"}
+                # Assume a new endpoint for creative content generation
+                response = self.make_request("POST", "/ai/generate/quiz", generation_data)
+                if response and response.status_code == 200:
+                    data = response.json()
+                    # Check for required quiz structure fields
+                    if all(key in data for key in ["question", "options", "answer"]) and len(data["options"]) >= 2:
+                        self.log_result("ai_features", "T2: Creative Quiz Generation", True, f"Generated quiz question for course ID: {self.course_id}")
+                    else:
+                        self.log_result("ai_features", "T2: Creative Quiz Generation", False, "Generated content missing required fields.")
+                else:
+                    error_msg = response.json().get("error", "Unknown error") if response else "No response"
+                    self.log_result("ai_features", "T2: Creative Quiz Generation", False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            except Exception as e:
+                self.log_result("ai_features", "T2: Creative Quiz Generation", False, f"Exception: {str(e)}")
+
     def print_summary(self):
         """Print test summary"""
         print("\n" + "="*60)
@@ -430,6 +516,8 @@ class EduQuestAPITester:
 
     def run_all_tests(self):
         """Run all backend API tests"""
+     def run_all_tests(self):
+        """Run all backend API tests"""
         print("🚀 Starting EduQuest Backend API Tests...")
         print(f"Base URL: {self.base_url}")
         
@@ -439,6 +527,7 @@ class EduQuestAPITester:
         self.test_enrollment_endpoints()
         self.test_progress_endpoints()
         self.test_chat_endpoints()
+        self.test_ai_features()  # <--- NEW TEST CATEGORY ADDED
         
         # Print summary
         success = self.print_summary()
@@ -453,4 +542,5 @@ def main():
     sys.exit(0 if success else 1)
 
 if __name__ == "__main__":
+
     main()
