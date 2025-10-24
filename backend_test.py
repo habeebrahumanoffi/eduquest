@@ -486,16 +486,98 @@ def test_ai_features(self):
             except Exception as e:
                 self.log_result("ai_features", "T2: Creative Quiz Generation", False, f"Exception: {str(e)}")
 
-    def print_summary(self):
-        """Print test summary"""
-        print("\n" + "="*60)
-        print("🎯 EDUQUEST BACKEND API TEST SUMMARY")
-        print("="*60)
+ def test_story_quest_generation(self):
+        """
+        Test the generation of complex, gamified, and story-based learning quests.
+        This simulates the frontend requesting a structured scenario for visualization,
+        ensuring the AI provides all necessary story and clue data.
+        """
+        print("\n🗺️ Testing Gamified Story Quest Generation (Professional Grade)...")
         
+        if not self.auth_token or not self.course_id:
+            self.log_result("story_quests", "T0: All Story Quests", False, "Missing auth token or course ID.")
+            return
+
+        quest_concepts = [
+            # Concept 1: pH and Acid Rain Clues (Chemistry)
+            {
+                "name": "The pH Puzzle",
+                "concept": "pH Scale and Acid-Base Chemistry",
+                "keywords": ["acid rain", "soap", "pink solution", "litmus paper"],
+                "expected_fields": ["story_intro", "visual_assets", "clues", "challenges"]
+            },
+            # Concept 2: Engine Repair and Visualization (Mechanical Physics)
+            {
+                "name": "The Engine Anomaly",
+                "concept": "Four-Stroke Engine Cycle and Repair",
+                "keywords": ["piston", "spark plug", "timing belt", "visualization"],
+                "expected_fields": ["story_intro", "visual_assets", "clues", "challenges"]
+            },
+            # Concept 3: Newton's Laws and Spaceship Escape (Classical Physics)
+            {
+                "name": "Astro-Escape Velocity",
+                "concept": "Newton's Third Law (Action/Reaction)",
+                "keywords": ["thrust", "zero gravity", "fire extinguisher", "escape pod"],
+                "expected_fields": ["story_intro", "visual_assets", "clues", "challenges"]
+            },
+        ]
+
+        for i, quest in enumerate(quest_concepts, 1):
+            test_name = f"T{i}: Generate Quest for {quest['name']}"
+            try:
+                # Hypothetical API endpoint to request a structured, story-driven lesson
+                request_data = {
+                    "courseId": self.course_id,
+                    "concept": quest["concept"],
+                    "difficulty": "medium",
+                    "format": "story_gamified"
+                }
+                # Assuming /ai/generate/story-quest is the new endpoint for this professional feature
+                response = self.make_request("POST", "/ai/generate/story-quest", request_data)
+                
+                if response and response.status_code == 200:
+                    data = response.json()
+                    
+                    # 1. Check for required structured fields for the frontend game
+                    missing_fields = [f for f in quest["expected_fields"] if f not in data]
+                    
+                    # 2. Check for successful integration of key concepts/clues
+                    is_concept_mentioned = any(kw in str(data).lower() for kw in quest["keywords"])
+                    
+                    if not missing_fields and is_concept_mentioned:
+                        self.log_result("story_quests", test_name, True, 
+                                        f"Successfully generated structured quest data for: {quest['concept']}")
+                    else:
+                        error_detail = f"Missing fields: {missing_fields}" if missing_fields else "Content missing key concepts."
+                        self.log_result("story_quests", test_name, False, f"Structured output failed. {error_detail}")
+                else:
+                    error_msg = response.json().get("error", "Unknown error") if response else "No response"
+                    self.log_result("story_quests", test_name, False, f"Status: {response.status_code if response else 'None'}, Error: {error_msg}")
+            
+            except Exception as e:
+                self.log_result("story_quests", test_name, False, f"Exception: {str(e)}")
+
+
+    def print_summary(self):
+        """Prints a final summary of all test results."""
         total_passed = 0
         total_failed = 0
         
-        for category, results in self.test_results.items():
+        print(f"\n{'='*60}")
+        print(f"{'TEST RESULTS SUMMARY':^60}")
+        print(f"{'='*60}")
+        
+        # Sort categories to print in a logical order
+        ordered_categories = [
+            "auth", "courses", "enrollments", "progress", "chat", 
+            "ai_features", "story_quests"
+        ]
+        
+        for category in ordered_categories:
+            if category not in self.test_results:
+                continue
+
+            results = self.test_results[category]
             passed = results["passed"]
             failed = results["failed"]
             total_passed += passed
@@ -515,23 +597,32 @@ def test_ai_features(self):
         return total_failed == 0
 
     def run_all_tests(self):
-        """Run all backend API tests"""
-     def run_all_tests(self):
-        """Run all backend API tests"""
+        """Run all backend API tests (7 total functions)."""
         print("🚀 Starting EduQuest Backend API Tests...")
         print(f"Base URL: {self.base_url}")
         
         # Run tests in sequence
+        # (1) Core Auth
         self.test_auth_endpoints()
+        # (2) Course Data
         self.test_course_endpoints()
+        # (3) Enrollment
         self.test_enrollment_endpoints()
+        # (4) Gamification/XP
         self.test_progress_endpoints()
+        # (5) AI Mentor Chat
         self.test_chat_endpoints()
-        self.test_ai_features()  # <--- NEW TEST CATEGORY ADDED
-        
+        # (6) Generic AI Features
+        self.test_ai_features()
+        # (7) Gamified Story Quests
+        self.test_story_quest_generation() 
+
         # Print summary
         success = self.print_summary()
         return success
+
+
+   
 
 def main():
     """Main test execution"""
@@ -544,3 +635,4 @@ def main():
 if __name__ == "__main__":
 
     main()
+
